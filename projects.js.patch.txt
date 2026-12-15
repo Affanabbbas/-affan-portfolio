@@ -1,0 +1,53 @@
+COMPATIBILITY UPDATE FOR projects.js
+
+Why this is needed:
+Some of your projects do not have a documented completion year. The new content.js leaves those years as null instead of guessing. This small update lets the template show them as "Date not specified" and adds an "Undated" year filter.
+
+Make these three edits in the existing projects.js.
+
+1) Replace the current years/options block:
+
+OLD:
+  const years = records.map(p => p.year);
+  const options = {
+    year: Array.from({length: Math.max(...years) - Math.min(...years) + 1}, (_,i) => String(Math.max(...years) - i)),
+    category: [...new Set(projects.flatMap(project => project.categories))]
+  };
+
+NEW:
+  const years = records.map(p => p.year).filter(Number.isFinite);
+  const options = {
+    year: [...new Set(years)].sort((a, b) => b - a).map(String),
+    category: [...new Set(projects.flatMap(project => project.categories))]
+  };
+  if (records.some(p => !Number.isFinite(p.year))) options.year.push('Undated');
+
+2) In function display(p, hasMatches), find the line:
+
+  const keywords = p.keywords;
+
+Replace it with:
+
+  const yearLabel = Number.isFinite(p.year) ? p.year : 'Date not specified';
+  const keywords = p.keywords;
+
+Then find this exact part of the preview.innerHTML string:
+
+  '<div class="collection-detail"><div><small>' + p.year + ' · ' + p.kind + '</small><h3>'
+
+Replace p.year with yearLabel:
+
+  '<div class="collection-detail"><div><small>' + yearLabel + ' · ' + p.kind + '</small><h3>'
+
+3) In function filterCards(), find the records.filter condition:
+
+OLD:
+    const matches = records.filter(p => p.title.toLowerCase().includes(query) && (filters.year === 'All' || String(p.year) === filters.year) &&
+      (filters.category === 'All' || p.categories.includes(filters.category)));
+
+NEW:
+    const matches = records.filter(p => p.title.toLowerCase().includes(query) &&
+      (filters.year === 'All' || (filters.year === 'Undated' ? !Number.isFinite(p.year) : String(p.year) === filters.year)) &&
+      (filters.category === 'All' || p.categories.includes(filters.category)));
+
+Save projects.js after these three edits.

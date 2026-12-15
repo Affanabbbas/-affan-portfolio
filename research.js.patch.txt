@@ -1,0 +1,92 @@
+COMPATIBILITY UPDATE FOR research.js
+
+Why this is needed:
+Your research timeline contains published papers, two manuscripts under review, and one in-progress study. This update adds a neutral "Research" type and shows only years that actually have records, rather than creating empty years between them.
+
+Make these seven edits in the existing research.js.
+
+1) Replace the year-range setup:
+
+OLD:
+  const newest = Math.max(...researchRecords.map(record => record.year), 2018);
+  const oldest = Math.min(...researchRecords.map(record => record.year), newest);
+
+NEW:
+  const years = [...new Set(researchRecords.map(record => record.year))]
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
+  const newest = years[0] ?? 2018;
+  const oldest = years[years.length - 1] ?? newest;
+
+2) Replace the paths object and icon helper with:
+
+  const paths = {
+    All: '<use href="#icon-layers"/>',
+    Publication: '<path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8m-8 4h6"/>',
+    Research: '<path d="M4 4h16v16H4z M8 8h8M8 12h8M8 16h5"/>'
+  };
+  const icon = kind => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">' + (paths[kind] || paths.Research) + '</svg>';
+
+This replaces the old paths object, which contains All, Publication and Abstract, plus the icon helper immediately after it.
+
+3) Replace the year-button loop:
+
+OLD:
+  for(let y = newest; y >= oldest; y--) {
+    const button = document.createElement('button');
+    button.textContent = y;
+    button.dataset.year = y;
+    track.append(button);
+  }
+
+NEW:
+  for (const y of years) {
+    const button = document.createElement('button');
+    button.textContent = y;
+    button.dataset.year = y;
+    track.append(button);
+  }
+
+4) Replace the research-type filter loop:
+
+OLD:
+  for(const [kind,label] of [['All','All'],['Publication','Publications'],['Abstract','Abstracts']]){
+
+NEW:
+  for (const [kind, label] of [['All', 'All'], ['Publication', 'Publications'], ['Research', 'Research']]) {
+
+Leave the body of this loop unchanged.
+
+5) In render(), replace the two disabled-state lines:
+
+OLD:
+    panel.querySelector('[data-step="-1"]').disabled = year===newest;
+    panel.querySelector('[data-step="1"]').disabled = year===oldest;
+
+NEW:
+    const yearIndex = years.indexOf(year);
+    panel.querySelector('[data-step="-1"]').disabled = yearIndex <= 0;
+    panel.querySelector('[data-step="1"]').disabled = yearIndex >= years.length - 1;
+
+6) Replace the year-step click handler:
+
+OLD:
+  panel.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>chooseYear(year-Number(b.dataset.step)));
+
+NEW:
+  panel.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+    const nextIndex = years.indexOf(year) + Number(b.dataset.step);
+    if (years[nextIndex] !== undefined) chooseYear(years[nextIndex]);
+  });
+
+7) In the paper detail template, replace the hard-coded footer link:
+
+OLD:
+      <footer><a href="${r.url}" target="_blank" rel="noopener">Explore the method ↗</a></footer>`;
+
+NEW:
+      <footer><a href="${r.url}" target="_blank" rel="noopener">${r.action || 'Explore the method'} ↗</a></footer>`;
+
+This lets each research record use the appropriate link label, such as "Read published paper" or "View accompanying research code".
+
+Save research.js after these edits.

@@ -1,0 +1,207 @@
+/* Fixed-location weather card for Multan, Pakistan. */
+.affan-weather {
+  --weather-ink: #183b2b;
+  --weather-muted: #53685b;
+  position: fixed;
+  z-index: 80;
+  top: 16px;
+  right: 20px;
+  width: 194px;
+  box-sizing: border-box;
+  padding: 12px 13px 10px;
+  color: var(--weather-ink);
+  background: rgba(210, 228, 211, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(38, 69, 47, 0.10),
+              inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-family: inherit;
+  line-height: 1.25;
+}
+
+.affan-weather,
+.affan-weather * {
+  box-sizing: border-box;
+}
+
+.affan-weather__top,
+.affan-weather__units,
+.affan-weather__bottom,
+.affan-weather__main {
+  display: flex;
+  align-items: center;
+}
+
+.affan-weather__top {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.affan-weather__place {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--weather-ink);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.affan-weather__units {
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(48, 76, 57, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.30);
+}
+
+.affan-weather__units button {
+  min-width: 24px;
+  min-height: 22px;
+  padding: 2px 5px;
+  color: var(--weather-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.affan-weather__units button.active {
+  color: #fff;
+  background: #254b37;
+}
+
+.affan-weather__units button:focus-visible {
+  outline: 2px solid #315f43;
+  outline-offset: 2px;
+}
+
+.affan-weather__main {
+  min-height: 55px;
+  gap: 9px;
+  padding: 6px 1px 5px;
+}
+
+.affan-weather__icon {
+  display: grid;
+  width: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(40, 60, 45, 0.10));
+}
+
+.affan-weather__reading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.affan-weather__temperature {
+  color: #244632;
+  font-size: 29px;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.affan-weather__condition {
+  color: var(--weather-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.affan-weather__feels {
+  color: var(--weather-muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.affan-weather__bottom {
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(56, 83, 63, 0.14);
+  color: var(--weather-muted);
+  font-size: 9px;
+}
+
+.affan-weather__time {
+  color: #365b42;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.affan-weather__date {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.affan-weather__credit {
+  display: block;
+  margin-top: 5px;
+  color: rgba(59, 83, 65, 0.72);
+  font-size: 8px;
+  text-align: right;
+  text-decoration: none;
+}
+
+.affan-weather__credit:hover {
+  color: #254b37;
+  text-decoration: underline;
+}
+
+.affan-weather__status {
+  margin: 4px 0 0;
+  color: var(--weather-muted);
+  font-size: 9px;
+}
+
+.affan-weather.weather-error .affan-weather__status {
+  color: #8a493e;
+}
+
+.affan-weather.weather-night {
+  background: rgba(202, 216, 211, 0.88);
+}
+
+@media (max-width: 600px) {
+  .affan-weather {
+    top: 10px;
+    right: 10px;
+    width: 178px;
+    padding: 10px 11px 8px;
+    border-radius: 15px;
+  }
+
+  .affan-weather__temperature {
+    font-size: 26px;
+  }
+
+  .affan-weather__icon {
+    width: 42px;
+    flex-basis: 42px;
+    font-size: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .affan-weather {
+    animation: affan-weather-enter 450ms ease-out both;
+  }
+
+  @keyframes affan-weather-enter {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
